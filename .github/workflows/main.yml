@@ -15,10 +15,23 @@ on:
 
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
-  # This workflow contains a single job called "build"
-  build:
+  # This workflow contains jobs for building and testing frontend and backend in parallel
+  build-and-test:
     # The type of runner that the job will run on
     runs-on: ubuntu-latest
+    
+    # Matrix strategy to run frontend and backend builds in parallel
+    strategy:
+      matrix:
+        project:
+          - name: frontend
+            working-directory: frontend/todo-frontend
+            artifact-name: frontend-build
+            artifact-path: frontend/todo-frontend/dist
+          - name: backend
+            working-directory: backend/todo-backend
+            artifact-name: backend-build
+            artifact-path: backend/todo-backend/dist
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
@@ -30,16 +43,26 @@ jobs:
         with:
           # Version Spec of the version to use. Examples: 12.x, 10.15.1, >=10.15.0.
           node-version: '22.17.0'
-      # Runs a set of commands using the runners shell
-      - name: Install frontend dependencies
-        working-directory: 'frontend/todo-frontend'
-        run: 'npm install'
-      - name: Build frontend
-        working-directory: 'frontend/todo-frontend'
-        run: 'npm run build'
-      - name: Install backend dependencies
-        working-directory: 'backend/todo-backend'
-        run: 'npm install'
-      - name: Build backend
-        working-directory: 'backend/todo-backend'
-        run: 'npm run build'
+      
+      # Install dependencies
+      - name: Install ${{ matrix.project.name }} dependencies
+        working-directory: ${{ matrix.project.working-directory }}
+        run: npm install
+      
+      # Run unit tests
+      - name: Run ${{ matrix.project.name }} unit tests
+        working-directory: ${{ matrix.project.working-directory }}
+        run: npm test
+      
+      # Build the project
+      - name: Build ${{ matrix.project.name }}
+        working-directory: ${{ matrix.project.working-directory }}
+        run: npm run build
+      
+      # Upload build artifacts
+      - name: Upload ${{ matrix.project.name }} build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.project.artifact-name }}
+          path: ${{ matrix.project.artifact-path }}
+          retention-days: 30
