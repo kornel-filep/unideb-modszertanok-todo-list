@@ -1,26 +1,33 @@
-import { useState, FormEvent } from 'react';
+import { useState } from "react";
+import type { FormEvent } from "react";
 
 interface TodoFormProps {
   onSubmit: (title: string, description: string) => void;
 }
 
 export default function TodoForm({ onSubmit }: TodoFormProps) {
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (title.trim()) {
       onSubmit(title.trim(), description.trim());
-      setTitle('');
-      setDescription('');
+      setTitle("");
+      setDescription("");
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mb-6 bg-white p-4 rounded-lg shadow">
+    <form
+      onSubmit={handleSubmit}
+      className="mb-6 bg-white p-4 rounded-lg shadow"
+    >
       <div className="mb-4">
-        <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-2">
+        <label
+          htmlFor="title"
+          className="block text-sm font-medium text-gray-700 mb-2"
+        >
           Title *
         </label>
         <input
@@ -34,7 +41,10 @@ export default function TodoForm({ onSubmit }: TodoFormProps) {
         />
       </div>
       <div className="mb-4">
-        <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">
+        <label
+          htmlFor="description"
+          className="block text-sm font-medium text-gray-700 mb-2"
+        >
           Description
         </label>
         <textarea
@@ -55,4 +65,3 @@ export default function TodoForm({ onSubmit }: TodoFormProps) {
     </form>
   );
 }
-
